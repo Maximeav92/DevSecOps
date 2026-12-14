@@ -1,10 +1,10 @@
-CREATE TABLE IF NOT EXISTS items (
+CREATE TABLE IF NOT EXISTS tasks (
   id SERIAL PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
-  description TEXT,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  titre VARCHAR(255) NOT NULL,
+  terminee BOOLEAN NOT NULL DEFAULT FALSE,
+  date_creation TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-INSERT INTO items (name, description) VALUES
-  ('Item 1', 'Premier élément de test'),
-  ('Item 2', 'Deuxième élément de test');
+INSERT INTO tasks (titre, terminee) VALUES
+  ('Préparer la démonstration', FALSE),
+  ('Créer l''image Docker', TRUE);

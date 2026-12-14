@@ -1,13 +1,18 @@
 # Dépendances Node.js
 node_modules/
 
-# Variables d'environnement et secrets
+# Variables d'environnement
 .env
 .env.*
 !.env.example
+
+# Secrets Kubernetes réels
 secret.yaml
 *-secret.yaml
+k8s/database/postgres-config.yaml
+k8s/*secret.yaml
 !secret.example.yaml
+!k8s/11-secret.example.yaml
 
 # Logs
 *.log
