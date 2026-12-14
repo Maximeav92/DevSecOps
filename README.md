@@ -1,7 +1,7 @@
 # DevSecOps
 ## Deploiement avec Docker Compose
 
-Responsable : Steeven LEPEMBE
+Membres : Steeven, Manil, Elyès & Maxime
 
 ### Prerequis
 
