@@ -1,25 +1,26 @@
 # Base de données PostgreSQL
 
 ## Choix d'architecture
-PostgreSQL 16 (image `postgres:16-alpine`) est déployé sur Minikube avec un StatefulSet d'un réplica. Le StatefulSet donne au pod un nom stable (`postgres-0`) et lui rattache son propre volume. Un Service sans IP virtuelle (headless) nommé `postgres` expose le port 5432 à l'intérieur du cluster.
+PostgreSQL 16 (image `postgres:16-alpine`) est déployé dans le namespace `taskboard` par un StatefulSet d'un réplica : le composant a un état, il lui faut une identité stable (`db-0`) et son propre volume. L'application le joint par le Service ClusterIP `db`, sur le port 5432. La base n'est pas exposée hors du cluster.
 
 ## Persistance
-Un PersistentVolumeClaim de 1 Gi est créé par le StatefulSet. Les données restent sur ce volume quand le pod est supprimé puis recréé.
+Le StatefulSet crée un PersistentVolumeClaim de 1 Gi (`db-data-db-0`). Les données restent sur ce volume quand le Pod est supprimé puis recréé.
 
 ## Initialisation
-Le script `init.sql`, fourni par une ConfigMap, crée la table `items` et deux lignes de test. Il ne s'exécute qu'au premier démarrage, sur un volume vide.
+La ConfigMap `db-init`, montée dans `/docker-entrypoint-initdb.d`, crée la table `tasks` (id, titre, terminee, date_creation) et deux tâches d'exemple. Le script ne s'exécute que sur un volume vide.
 
 ## Configuration et sécurité
-- Le nom de la base est dans une ConfigMap, les identifiants dans un Secret.
-- Le fichier contenant les identifiants n'est plus versionné ; un fichier `.example` sert de modèle.
-- Des limites de CPU et de mémoire encadrent le conteneur.
-- Une sonde `pg_isready` indique quand la base est prête.
+- Nom de la base et utilisateur dans la ConfigMap `db-config`.
+- Mot de passe dans le Secret `db-credentials`, créé à la main et absent du dépôt ; `11-secret.example.yaml` sert de modèle.
+- NetworkPolicy limitant le port 5432 aux Pods `tier: web`.
+- Requests et limits : 100m à 500m de CPU, 128 à 512 Mi de mémoire.
+- Sonde `pg_isready` sur l'interface réseau, pour ne pas déclarer la base prête pendant l'initialisation.
 
 ## Vérification
-La persistance se teste avec `tests/database/test-persistence.sh` : insertion d'une ligne, suppression du pod, puis contrôle de sa présence.
+`tests/database/test-persistence.sh` insère une tâche, supprime le Pod, puis contrôle qu'elle est toujours là.
 
 ## Limites et pistes d'amélioration
-- L'ancien mot de passe de démonstration reste visible dans l'historique Git.
-- Un Secret Kubernetes est encodé en base64, ce qui n'est pas un chiffrement.
-- Aucune NetworkPolicy ne restreint l'accès au port 5432.
+- Un Secret Kubernetes est encodé en base64, pas chiffré. En production : chiffrement au repos d'etcd, Sealed Secrets ou coffre externe.
+- La NetworkPolicy n'a d'effet qu'avec un plugin réseau compatible (`minikube start --cni=calico`). Son blocage reste à tester.
+- Un ancien mot de passe de démonstration reste visible dans l'historique Git.
 - Il n'y a pas de sauvegarde de la base.
