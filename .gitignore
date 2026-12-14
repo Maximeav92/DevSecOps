@@ -1,9 +1,34 @@
+# Dépendances Node.js
 node_modules/
+
+# Variables d'environnement
 .env
 .env.*
 !.env.example
 
 # Secrets Kubernetes réels
+secret.yaml
+*-secret.yaml
 k8s/database/postgres-config.yaml
 k8s/*secret.yaml
+!secret.example.yaml
 !k8s/11-secret.example.yaml
+
+# Logs
+*.log
+npm-debug.log*
+
+# Fichiers temporaires
+*.tmp
+*.temp
+
+# Éditeurs de code
+.vscode/
+.idea/
+
+# Système d'exploitation
+.DS_Store
+Thumbs.db
+
+# Tests
+coverage/
