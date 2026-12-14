@@ -1,0 +1,12 @@
+# Configuration non sensible de la base (DB-3)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: db-config
+  namespace: taskboard
+  labels:
+    app: taskboard
+    tier: db
+data:
+  POSTGRES_DB: appdb
+  POSTGRES_USER: appuser
