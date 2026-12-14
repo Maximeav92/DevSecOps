@@ -1,0 +1,61 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskBoard</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+
+    <header>
+        <h1>TaskBoard</h1>
+        <p>Votre gestionnaire de tâches</p>
+    </header>
+
+    <main>
+        <section class="stats">
+            <div class="stat">
+                <span id="total">0</span>
+                <p>Total</p>
+            </div>
+
+            <div class="stat">
+                <span id="pending">0</span>
+                <p>En cours</p>
+            </div>
+
+            <div class="stat">
+                <span id="completed">0</span>
+                <p>Terminées</p>
+            </div>
+        </section>
+
+        <form id="task-form">
+            <input
+                type="text"
+                id="task-title"
+                placeholder="Ajouter une nouvelle tâche..."
+                maxlength="255"
+                required
+            >
+            <button type="submit">Ajouter</button>
+        </form>
+
+        <p id="error-message" role="alert"></p>
+
+        <section class="tasks">
+            <h2>Mes tâches</h2>
+            <ul id="task-list"></ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>TaskBoard — Version 1.0.0</p>
+        <p>Pod : <span id="hostname">Chargement...</span></p>
+    </footer>
+
+</body>
+</html>
