@@ -3,11 +3,13 @@
 
 Membres : Steeven, Manil, Elyès & Maxime
 
-### Prerequis
+### Prérequis
 
-- Docker
-- Docker Compose
-- Application et schema SQL compatibles integres
+Docker Desktop, minikube et kubectl. Versions utilisées :
+
+- Docker Desktop 4.65.0 (Docker Engine 29.2.1)
+- minikube v1.39.0
+- kubectl client v1.34.1, cluster Kubernetes v1.35.0
 
 ### Configuration
 
@@ -81,7 +83,7 @@ kubectl version
 ### 1. Démarrer le cluster
 
 ```bash
-minikube start --driver=docker --cni=calico
+minikube start --driver=docker --cni=calico --kubernetes-version=v1.35.0
 ```
 
 `--cni=calico` est nécessaire pour que la NetworkPolicy de la base (`22-db-networkpolicy.yaml`) soit appliquée.
