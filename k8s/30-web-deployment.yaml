@@ -1,0 +1,78 @@
+# Application web TaskBoard : composant sans état, donc Deployment (K8S-2)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: taskboard
+  labels:
+    app: taskboard
+    tier: web
+spec:
+  replicas: 2                      # au moins 2 réplicas : si un Pod meurt, l'autre répond (T5)
+  selector:
+    matchLabels:
+      app: taskboard
+      tier: web
+  # Mise à jour progressive (T9) : on crée 1 nouveau Pod avant d'en supprimer un ancien,
+  # donc il y a toujours au moins 2 Pods prêts pendant la mise à jour.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: taskboard
+        tier: web                  # label utilisé par le Service web et par la NetworkPolicy de la base
+    spec:
+      containers:
+        - name: web
+          image: taskboard-web:1.0.0
+          # IfNotPresent : utilise l'image chargée avec "minikube image load"
+          # au lieu d'essayer de la télécharger sur Docker Hub.
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
+          # Configuration injectée en variables d'environnement (K8S-3, APP-3)
+          envFrom:
+            - configMapRef:
+                name: web-config   # DB_HOST, DB_PORT, APP_PORT
+          env:
+            - name: DB_NAME
+              valueFrom:
+                configMapKeyRef: { name: db-config, key: POSTGRES_DB }
+            - name: DB_USER
+              valueFrom:
+                configMapKeyRef: { name: db-config, key: POSTGRES_USER }
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: db-credentials, key: POSTGRES_PASSWORD }
+          # Sondes de santé (K8S-4)
+          # liveness sur /healthz : ne teste PAS la base. Si la base tombe,
+          # le Pod n'est pas redémarré en boucle (T6).
+          livenessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            failureThreshold: 3
+          # readiness sur /readyz : teste la base. Si elle ne répond pas,
+          # le Pod passe en 0/1 et le Service ne lui envoie plus de trafic.
+          readinessProbe:
+            httpGet: { path: /readyz, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 2
+          # Ressources (K8S-5) : requests = réservé, limits = maximum autorisé
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          # Sécurité du conteneur (SEC-2)
+          securityContext:
+            runAsNonRoot: true
+            # Le Dockerfile utilise "USER node" (un nom, pas un numéro) :
+            # Kubernetes ne peut pas vérifier un nom, donc on donne l'UID 1000 de "node".
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
