@@ -1,0 +1,15 @@
+# Configuration non sensible de l'application web (K8S-3)
+# DB_NAME et DB_USER ne sont pas répétés ici : le Deployment les lit
+# directement dans la ConfigMap "db-config" de la base (une seule source de vérité).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-config
+  namespace: taskboard
+  labels:
+    app: taskboard
+    tier: web
+data:
+  DB_HOST: db        # nom du Service ClusterIP de la base (DNS interne)
+  DB_PORT: "5432"
+  APP_PORT: "3000"
