@@ -65,6 +65,7 @@ Ne pas utiliser down -v si les donnees doivent
 etre conservees.
 
 Rapport technique : docs/rapport-docker.md
+Rapport final (PDF) : docs/rapport.pdf — schéma : docs/architecture.png
 
 
 
@@ -72,7 +73,7 @@ Rapport technique : docs/rapport-docker.md
 
 ### Prérequis
 
-Docker Desktop, minikube et kubectl. Versions utilisées (à compléter avec vos sorties) :
+Docker Desktop, minikube et kubectl. Versions utilisées : voir la liste plus haut (Docker Desktop 4.65.0, minikube v1.39.0, kubectl v1.34.1, Kubernetes v1.35.0). Pour afficher les vôtres :
 
 ```bash
 docker version
