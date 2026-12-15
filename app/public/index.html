@@ -1,61 +1,37 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TaskBoard</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101117">
+  <title>TaskBoard — Espace de travail</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-
-    <header>
-        <h1>TaskBoard</h1>
-        <p>Votre gestionnaire de tâches</p>
-    </header>
-
-    <main>
-        <section class="stats">
-            <div class="stat">
-                <span id="total">0</span>
-                <p>Total</p>
-            </div>
-
-            <div class="stat">
-                <span id="pending">0</span>
-                <p>En cours</p>
-            </div>
-
-            <div class="stat">
-                <span id="completed">0</span>
-                <p>Terminées</p>
-            </div>
-        </section>
-
-        <form id="task-form">
-            <input
-                type="text"
-                id="task-title"
-                placeholder="Ajouter une nouvelle tâche..."
-                maxlength="255"
-                required
-            >
-            <button type="submit">Ajouter</button>
-        </form>
-
-        <p id="error-message" role="alert"></p>
-
-        <section class="tasks">
-            <h2>Mes tâches</h2>
-            <ul id="task-list"></ul>
-        </section>
-    </main>
-
-    <footer>
-        <p>TaskBoard — Version 1.0.0</p>
-        <p>Pod : <span id="hostname">Chargement...</span></p>
-    </footer>
-
+  <header class="topbar">
+    <div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M7 10 16 5l9 5-9 5-9-5Zm0 6 9 5 9-5M7 22l9 5 9-5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h1>TaskBoard<span class="brand-dot">.</span></h1><p>DEVSECOPS / WORKSPACE</p></div></div>
+    <span class="version" id="version">v1.0.0</span>
+  </header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">TABLEAU DE BORD</p><h2>Un projet à la fois.</h2><p>Organisez vos tâches, suivez vos progrès et gardez le cap.</p></div><button id="refresh" class="secondary" type="button">↻ Actualiser</button></section>
+    <section class="stats" aria-label="Statistiques">
+      <article class="stat"><div class="stat-top"><span>Total des tâches</span><span class="stat-icon" aria-hidden="true">▤</span></div><strong id="total">—</strong><small>Vue d’ensemble</small></article>
+      <article class="stat"><div class="stat-top"><span>En cours</span><span class="stat-icon violet" aria-hidden="true">◷</span></div><strong id="pending">—</strong><small>À traiter</small></article>
+      <article class="stat"><div class="stat-top"><span>Terminées</span><span class="stat-icon green" aria-hidden="true">✓</span></div><strong id="completed">—</strong><small>Objectifs atteints</small></article>
+    </section>
+    <section class="progress-card"><div class="progress-label"><span>Progression du projet</span><strong id="percent">—</strong></div><progress id="progress" max="100" value="0" aria-label="Progression des tâches"></progress></section>
+    <section class="tasks panel" aria-labelledby="tasks-heading">
+      <div class="panel-heading"><div><h2 id="tasks-heading">Mes tâches</h2><p>Tout ce qui compte, au même endroit.</p></div><span id="visible-count" class="count">—</span></div>
+      <form id="task-form"><label class="sr-only" for="task-title">Nouvelle tâche</label><input type="text" id="task-title" placeholder="Que souhaitez-vous accomplir ?" maxlength="255" required><button class="primary" type="submit"><span aria-hidden="true">＋</span> Ajouter</button></form>
+      <div class="toolbar"><div class="filters" role="group" aria-label="Filtrer les tâches"><button type="button" data-filter="all" aria-pressed="true">Toutes</button><button type="button" data-filter="pending" aria-pressed="false">En cours</button><button type="button" data-filter="completed" aria-pressed="false">Terminées</button></div><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Rechercher" aria-label="Rechercher une tâche"></label></div>
+      <p id="error-message" role="alert" hidden></p>
+      <ul id="task-list"><li class="empty-message">Chargement des tâches…</li></ul>
+    </section>
+    <section class="infra panel" aria-labelledby="infra-heading"><div class="panel-heading"><div><p class="eyebrow">OBSERVABILITÉ</p><h2 id="infra-heading">État des services</h2></div><span class="live-label">Actualisation 10 s</span></div><div class="infra-grid"><div class="service"><span class="service-label">Application · /healthz</span><div class="service-status" id="health-status" data-state="unknown">Vérification…</div></div><div class="service"><span class="service-label">Base · /readyz</span><div class="service-status" id="ready-status" data-state="unknown">Vérification…</div></div><div class="service"><span class="service-label">Instance · /api/info</span><code id="hostname">Chargement…</code></div></div><p class="infra-note">Mesures HTTP en direct. Derrière un Service Kubernetes, les requêtes peuvent atteindre des pods différents.</p></section>
+  </main>
+  <footer><span>TaskBoard — Version <strong id="footer-version">1.0.0</strong></span><span>Pod : <strong id="footer-hostname">Chargement…</strong></span></footer>
+  <dialog id="action-dialog"><form id="action-form"><div class="dialog-header"><h2 id="dialog-title">Modifier la tâche</h2><button id="dialog-close" class="secondary" type="button" aria-label="Fermer">×</button></div><p id="dialog-description"></p><label id="edit-label" for="edit-title">Titre de la tâche</label><input id="edit-title" maxlength="255"><div class="dialog-actions"><button id="dialog-cancel" type="button" class="secondary">Annuler</button><button id="dialog-confirm" type="submit" class="primary">Enregistrer</button></div><p id="dialog-error" role="alert" hidden></p></form></dialog>
+  <div id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
